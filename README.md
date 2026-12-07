@@ -1,6 +1,6 @@
 # 自创音乐下载
 
-《霓虹残响 · NEON ECHO》用到的背景音乐，从 [slildisn.github.io](https://github.com/Slildisn/slildisn.github.io) 提取出来单独存档。
+自创音乐存档：曲目的原始音频，浏览器里直接试听、也可下载。
 
 **▶ 在线试听：<https://slildisn.github.io/selfmade-music-download/>**
 
