@@ -2,6 +2,8 @@
 
 《霓虹残响 · NEON ECHO》用到的背景音乐，从 [slildisn.github.io](https://github.com/Slildisn/slildisn.github.io) 提取出来单独存档。
 
+**▶ 在线试听：<https://slildisn.github.io/selfmade-music-download/>**
+
 | 文件 | 大小 | SHA-256（前 12 位） | 说明 |
 |---|---:|---|---|
 | [`bgm.mp3`](bgm.mp3) | 4.02 MB | `32a1a03a7066` | 游戏默认背景曲目 |

@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>自创音乐下载 · AUDIO ARCHIVE</title>
+<meta name="description" content="《霓虹残响 NEON ECHO》的背景音乐存档，浏览器里直接试听与下载。">
+<meta name="theme-color" content="#04060d">
+<style>
+  :root{
+    --bg:#04060d; --cyan:#55e7ff; --pink:#ff3ec8; --purple:#8f6bff;
+    --text:#e9f8ff; --muted:#7890a6; --line:rgba(85,231,255,.16);
+    --mono:ui-monospace,"SFMono-Regular",Consolas,monospace;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;min-height:100%}
+  body{
+    background:
+      radial-gradient(circle at 12% 0%,rgba(255,62,200,.16),transparent 40%),
+      radial-gradient(circle at 88% 8%,rgba(85,231,255,.14),transparent 42%),
+      radial-gradient(circle at 50% 108%,rgba(143,107,255,.18),transparent 48%),
+      var(--bg);
+    color:var(--text);font-family:"PingFang SC","Noto Sans SC","Microsoft YaHei",system-ui,sans-serif;
+    -webkit-tap-highlight-color:transparent;
+  }
+  body::before{
+    content:"";position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.55;
+    background-image:
+      linear-gradient(rgba(85,231,255,.04) 1px,transparent 1px),
+      linear-gradient(90deg,rgba(85,231,255,.04) 1px,transparent 1px);
+    background-size:48px 48px;
+    mask-image:radial-gradient(circle at 50% 30%,#000 30%,transparent 78%);
+  }
+  .wrap{position:relative;z-index:1;max-width:720px;margin:0 auto;padding:28px 18px 56px}
+
+  /* 头部 */
+  .kicker{margin:0 0 10px;font:9px var(--mono);letter-spacing:.28em;color:var(--cyan);opacity:.8}
+  h1{
+    margin:0;font-size:30px;letter-spacing:.06em;line-height:1.15;
+    background:linear-gradient(92deg,var(--cyan),var(--purple) 55%,var(--pink));
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+  }
+  h1 span{display:block;margin-top:6px;font:10px var(--mono);letter-spacing:.34em;color:var(--muted);-webkit-text-fill-color:var(--muted)}
+  .sub{margin:14px 0 0;font-size:12px;line-height:1.9;color:#9db2c4}
+  .sub a{color:var(--cyan);text-decoration:none;border-bottom:1px solid rgba(85,231,255,.35)}
+  .sub a:hover{border-bottom-color:var(--cyan)}
+
+  /* 播放器 */
+  .player{
+    margin-top:24px;padding:18px 16px 16px;border:1px solid var(--line);
+    background:linear-gradient(165deg,rgba(10,18,32,.92),rgba(5,9,17,.96));
+    box-shadow:0 18px 40px -24px rgba(0,0,0,.9),inset 0 0 40px rgba(85,231,255,.04);
+  }
+  .now{display:flex;align-items:center;gap:14px}
+  .disc{
+    width:52px;height:52px;flex:0 0 52px;display:grid;place-items:center;
+    font-size:22px;color:#061018;border-radius:50%;
+    background:conic-gradient(from 0deg,var(--cyan),var(--purple),var(--pink),var(--cyan));
+    box-shadow:0 0 22px rgba(143,107,255,.35);
+  }
+  .disc.spinning{animation:spin 4s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .now-meta{min-width:0}
+  .label{display:block;font:8px var(--mono);letter-spacing:.24em;color:var(--muted)}
+  .now-meta strong{display:block;margin-top:5px;font-size:15px;letter-spacing:.03em;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .now-meta small{display:block;margin-top:3px;font:10px var(--mono);color:var(--muted);letter-spacing:.06em}
+
+  .bar{position:relative;height:4px;margin:18px 0 8px;background:rgba(85,231,255,.12);cursor:pointer;touch-action:none}
+  .bar i{position:absolute;inset:0 auto 0 0;width:0;background:linear-gradient(90deg,var(--cyan),var(--pink));box-shadow:0 0 12px rgba(255,62,200,.5)}
+  .bar::after{content:"";position:absolute;right:0;top:-8px;bottom:-8px;left:0}
+  .times{display:flex;justify-content:space-between;font:10px var(--mono);color:var(--muted);letter-spacing:.08em}
+
+  .controls{display:flex;align-items:center;gap:10px;margin-top:16px;flex-wrap:wrap}
+  .controls button{
+    font-family:inherit;cursor:pointer;color:var(--text);
+    border:1px solid var(--line);background:rgba(255,255,255,.04);
+    transition:transform .18s,border-color .18s,background .18s,box-shadow .18s;
+  }
+  .controls button:hover{border-color:rgba(85,231,255,.55);background:rgba(85,231,255,.1)}
+  .controls button:focus-visible{outline:1px solid var(--cyan);outline-offset:3px}
+  .controls .skip{width:40px;height:40px;font-size:14px;display:grid;place-items:center}
+  #play{
+    width:52px;height:52px;font-size:19px;display:grid;place-items:center;flex:0 0 52px;
+    color:#061018;border:none;
+    background:linear-gradient(135deg,var(--cyan),var(--purple));
+    box-shadow:0 0 24px rgba(85,231,255,.35);
+  }
+  #play:hover{transform:translateY(-1px)}
+  #play:disabled{opacity:.4;cursor:not-allowed;transform:none;box-shadow:none}
+  #loop{
+    margin-left:auto;padding:9px 12px;font-size:10px;letter-spacing:.14em;color:var(--muted);
+    background:transparent;
+  }
+  #loop[aria-pressed="true"]{color:var(--pink);border-color:rgba(255,62,200,.5);background:rgba(255,62,200,.1)}
+  .vol{display:flex;align-items:center;gap:8px;font-size:11px;color:var(--muted)}
+  .vol input{
+    width:86px;height:3px;appearance:none;-webkit-appearance:none;background:rgba(85,231,255,.2);outline:none;
+  }
+  .vol input::-webkit-slider-thumb{
+    appearance:none;-webkit-appearance:none;width:12px;height:12px;border-radius:50%;
+    background:var(--cyan);box-shadow:0 0 10px rgba(85,231,255,.6);cursor:pointer;
+  }
+  .vol input::-moz-range-thumb{width:12px;height:12px;border:none;border-radius:50%;background:var(--cyan)}
+
+  /* 曲目列表 */
+  .tracks{list-style:none;margin:22px 0 0;padding:0;display:grid;gap:10px}
+  .track{
+    display:flex;align-items:center;gap:12px;padding:12px 14px;
+    border:1px solid rgba(255,255,255,.07);background:rgba(255,255,255,.025);
+    transition:border-color .18s,background .18s,transform .18s;
+  }
+  .track:hover{border-color:rgba(85,231,255,.3);background:rgba(85,231,255,.05)}
+  .track.active{border-color:rgba(255,62,200,.55);background:rgba(255,62,200,.07)}
+  .idx{font:11px var(--mono);color:var(--muted);letter-spacing:.1em}
+  .track.active .idx{color:var(--pink)}
+  .track-main{flex:1;min-width:0}
+  .track-title{display:block;font-size:14px;letter-spacing:.02em;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .track-note{display:block;margin-top:4px;font:10px var(--mono);color:var(--muted);letter-spacing:.06em}
+  .track-actions{display:flex;align-items:center;gap:8px}
+  .dl{
+    font:10px var(--mono);letter-spacing:.1em;color:var(--muted);text-decoration:none;
+    padding:7px 10px;border:1px solid rgba(255,255,255,.1);
+  }
+  .dl:hover{color:var(--cyan);border-color:rgba(85,231,255,.45)}
+  .play-mini{
+    width:34px;height:34px;display:grid;place-items:center;cursor:pointer;font-size:12px;
+    color:var(--text);border:1px solid rgba(255,255,255,.12);background:transparent;
+  }
+  .play-mini:hover{border-color:var(--cyan);color:var(--cyan)}
+  .track.active .play-mini{border-color:rgba(255,62,200,.6);color:var(--pink)}
+
+  /* 页脚 */
+  footer{margin-top:34px;font:10px var(--mono);line-height:2;color:#4d6478;letter-spacing:.06em}
+  footer a{color:#7f97ab;text-decoration:none;border-bottom:1px dotted rgba(127,151,171,.4)}
+  footer a:hover{color:var(--cyan)}
+  .toast{
+    position:fixed;left:50%;bottom:26px;transform:translate(-50%,20px);
+    padding:9px 16px;font:11px var(--mono);letter-spacing:.08em;
+    color:var(--text);background:rgba(8,14,26,.94);border:1px solid rgba(255,62,200,.45);
+    opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;z-index:9;
+  }
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+
+  @media (max-width:420px){
+    .wrap{padding:22px 14px 44px}
+    h1{font-size:26px}
+    .vol{display:none}
+    #loop{margin-left:0}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <p class="kicker">// AUDIO ARCHIVE</p>
+    <h1>自创音乐下载<span>AUDIO ARCHIVE</span></h1>
+    <p class="sub">
+      《霓虹残响 · NEON ECHO》用到的背景音乐，从
+      <a href="https://github.com/Slildisn/slildisn.github.io" target="_blank" rel="noopener">slildisn.github.io</a>
+      提取存档。浏览器里直接试听，也可以下载原始文件。
+    </p>
+  </header>
+
+  <section class="player" aria-label="播放器">
+    <div class="now">
+      <div class="disc" id="disc" aria-hidden="true">♫</div>
+      <div class="now-meta">
+        <span class="label">NOW PLAYING</span>
+        <strong id="nowTitle">选一首开始</strong>
+        <small id="nowNote">—</small>
+      </div>
+    </div>
+
+    <div class="bar" id="bar" role="slider" tabindex="0" aria-label="播放进度"
+         aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="fill"></i></div>
+    <div class="times"><span id="cur">0:00</span><span id="dur">0:00</span></div>
+
+    <div class="controls">
+      <button class="skip" id="prev" type="button" aria-label="上一首">⏮</button>
+      <button id="play" type="button" aria-label="播放" disabled>▶</button>
+      <button class="skip" id="next" type="button" aria-label="下一首">⏭</button>
+      <label class="vol">🔊 <input id="vol" type="range" min="0" max="1" step="0.01" value="0.8" aria-label="音量"></label>
+      <button id="loop" type="button" aria-pressed="false" title="单曲循环">循环</button>
+    </div>
+  </section>
+
+  <ul class="tracks" id="tracks"></ul>
+
+  <footer>
+    音频版权归原作者，这里仅作个人存档与展示。<br>
+    来源仓库：<a href="https://github.com/Slildisn/slildisn.github.io" target="_blank" rel="noopener">slildisn.github.io</a>
+    · 游戏：<a href="https://slildisn.github.io/test-repo/" target="_blank" rel="noopener">霓虹残响</a>
+  </footer>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<audio id="audio" preload="metadata"></audio>
+
+<script>
+(() => {
+  'use strict';
+
+  const TRACKS = [
+    { file:'bgm.mp3',  title:'曲目 01 · 斗兽场', note:'BGM.MP3 · 4.02 MB · 主背景曲', size:'4.02 MB' },
+    { file:'bgm2.mp3', title:'曲目 02 · 残响',   note:'BGM2.MP3 · 4.94 MB · 备用曲目', size:'4.94 MB' }
+  ];
+
+  const $ = id => document.getElementById(id);
+  const audio = $('audio'), disc = $('disc'), bar = $('bar'), fill = $('fill');
+  const btnPlay = $('play'), btnPrev = $('prev'), btnNext = $('next'), btnLoop = $('loop');
+  const vol = $('vol'), tracksEl = $('tracks'), toastEl = $('toast');
+
+  let current = -1;
+  let loop = false;
+  let toastTimer = 0;
+
+  const fmt = s => {
+    if (!isFinite(s) || s < 0) return '0:00';
+    const m = Math.floor(s / 60), sec = Math.floor(s % 60);
+    return m + ':' + String(sec).padStart(2, '0');
+  };
+
+  function startAudio(failMsg) {
+    try {
+      const p = audio.play();
+      if (p && typeof p.catch === 'function') p.catch(() => toast(failMsg || '播放被浏览器拦下了，点一下 ▶ 再试'));
+    } catch (e) { /* 老浏览器 play() 不返回 Promise */ }
+  }
+
+  function toast(text) {
+    toastEl.textContent = text;
+    toastEl.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toastEl.classList.remove('show'), 1600);
+  }
+
+  function renderTracks() {
+    tracksEl.innerHTML = TRACKS.map((t, i) => `
+      <li class="track${i === current ? ' active' : ''}" data-i="${i}">
+        <span class="idx">${String(i + 1).padStart(2, '0')}</span>
+        <div class="track-main">
+          <span class="track-title">${t.title}</span>
+          <span class="track-note">${t.note}</span>
+        </div>
+        <div class="track-actions">
+          <a class="dl" href="${t.file}" download>下载</a>
+          <button class="play-mini" type="button" data-play="${i}"
+            aria-label="${i === current && !audio.paused ? '暂停' : '播放'}${t.title}">${i === current && !audio.paused ? '❚❚' : '▶'}</button>
+        </div>
+      </li>`).join('');
+  }
+
+  function setActive(i) {
+    current = i;
+    const t = TRACKS[i];
+    $('nowTitle').textContent = t.title;
+    $('nowNote').textContent = t.note;
+    audio.src = t.file;
+    btnPlay.disabled = false;
+    btnPlay.textContent = '▶';
+    btnPlay.setAttribute('aria-label', '播放');
+    $('cur').textContent = '0:00';
+    $('dur').textContent = '0:00';
+    fill.style.width = '0%';
+    disc.classList.remove('spinning');
+    renderTracks();
+  }
+
+  function toggle(i) {
+    if (i !== current) {
+      setActive(i);
+      startAudio();
+      return;
+    }
+    if (audio.paused) startAudio('播放失败');
+    else audio.pause();
+  }
+
+  function step(delta) {
+    const next = (current + delta + TRACKS.length) % TRACKS.length;
+    setActive(next);
+    startAudio();
+  }
+
+  function paint() {
+    const d = audio.duration;
+    const ratio = d ? Math.min(1, audio.currentTime / d) : 0;
+    fill.style.width = (ratio * 100).toFixed(2) + '%';
+    $('cur').textContent = fmt(audio.currentTime);
+    $('dur').textContent = fmt(d);
+    bar.setAttribute('aria-valuenow', String(Math.round(ratio * 100)));
+    const playing = !audio.paused;
+    btnPlay.textContent = playing ? '❚❚' : '▶';
+    btnPlay.setAttribute('aria-label', playing ? '暂停' : '播放');
+    disc.classList.toggle('spinning', playing);
+  }
+
+  tracksEl.addEventListener('click', event => {
+    const playBtn = event.target.closest('[data-play]');
+    if (playBtn) { toggle(Number(playBtn.dataset.play)); return; }
+    const row = event.target.closest('.track');
+    if (row && !event.target.closest('.dl')) toggle(Number(row.dataset.i));
+  });
+
+  btnPlay.addEventListener('click', () => {
+    if (current < 0) setActive(0);
+    if (audio.paused) startAudio('播放失败');
+    else audio.pause();
+  });
+  btnPrev.addEventListener('click', () => step(-1));
+  btnNext.addEventListener('click', () => step(1));
+  btnLoop.addEventListener('click', () => {
+    loop = !loop;
+    audio.loop = loop;
+    btnLoop.setAttribute('aria-pressed', String(loop));
+    toast(loop ? '单曲循环：开' : '单曲循环：关');
+  });
+
+  audio.addEventListener('play', paint);
+  audio.addEventListener('pause', paint);
+  audio.addEventListener('timeupdate', paint);
+  audio.addEventListener('loadedmetadata', paint);
+  audio.addEventListener('ended', () => {
+    paint();
+    if (!loop) step(1);
+  });
+  audio.addEventListener('error', () => {
+    if (current >= 0) toast('音频加载失败，检查文件是否存在');
+  });
+
+  function seekFromEvent(event) {
+    if (!audio.duration) return;
+    const rect = bar.getBoundingClientRect();
+    const ratio = Math.min(1, Math.max(0, (event.clientX - rect.left) / rect.width));
+    audio.currentTime = ratio * audio.duration;
+    paint();
+  }
+  bar.addEventListener('pointerdown', e => {
+    if (!audio.duration) return;
+    seekFromEvent(e);
+    bar.setPointerCapture(e.pointerId);
+  });
+  bar.addEventListener('pointermove', e => {
+    if (e.buttons && bar.hasPointerCapture(e.pointerId)) seekFromEvent(e);
+  });
+  bar.addEventListener('keydown', e => {
+    if (!audio.duration) return;
+    if (e.key === 'ArrowRight') { audio.currentTime = Math.min(audio.duration, audio.currentTime + 5); paint(); e.preventDefault(); }
+    if (e.key === 'ArrowLeft')  { audio.currentTime = Math.max(0, audio.currentTime - 5); paint(); e.preventDefault(); }
+  });
+
+  vol.addEventListener('input', () => { audio.volume = Number(vol.value); });
+  audio.volume = Number(vol.value);
+
+  document.addEventListener('keydown', e => {
+    if (e.target.matches('input,textarea,button,a')) return;
+    if (e.key === ' ') { e.preventDefault(); btnPlay.click(); }
+  });
+
+  renderTracks();
+})();
+</script>
+</body>
+</html>
